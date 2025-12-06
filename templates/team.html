@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold">My Team</h3>
+            <p class="text-muted">Colleagues in the <span class="text-primary">{{ user.userprofile.profession }}</span> department.</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Dashboard</a>
+    </div>
+
+    {% if is_demo %}
+    <div class="alert alert-info"><i class="bi bi-info-circle"></i> Showing demo colleagues because no other users are registered yet.</div>
+    {% endif %}
+
+    <div class="row g-4">
+        {% for colleague in colleagues %}
+        <div class="col-md-4 col-sm-6">
+            <div class="card h-100 border-0 shadow-sm text-center p-4" style="border-radius: 15px;">
+                <div class="mx-auto mb-3" style="width: 80px; height: 80px; background: #e0e7ff; color: #4f46e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: bold;">
+                    {{ colleague.user.first_name|slice:":1" }}{{ colleague.user.last_name|slice:":1" }}
+                </div>
+                
+                <h5 class="fw-bold mb-1">{{ colleague.user.first_name }} {{ colleague.user.last_name }}</h5>
+                <small class="text-primary fw-bold text-uppercase" style="font-size: 0.75rem;">{{ colleague.profession }}</small>
+                
+                <p class="text-muted mt-3 small">{{ colleague.bio|truncatewords:15 }}</p>
+                
+                <div class="mt-auto pt-3 border-top">
+                    <button class="btn btn-sm btn-light w-100 text-primary">
+                        <i class="bi bi-chat-dots"></i> Message
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

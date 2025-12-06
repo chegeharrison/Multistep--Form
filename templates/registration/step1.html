@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        
+        <div class="step-container d-flex justify-content-between mb-5 px-3 position-relative">
+            <div class="step-progress"></div>
+            
+            <div class="text-center">
+                <div class="step-circle active">1</div>
+                <div class="step-label text-primary">Account</div>
+            </div>
+            <div class="text-center">
+                <div class="step-circle">2</div>
+                <div class="step-label">Personal</div>
+            </div>
+            <div class="text-center">
+                <div class="step-circle">3</div>
+                <div class="step-label">Professional</div>
+            </div>
+        </div>
+
+        <div class="card main-card p-4 p-md-5">
+            <h3 class="text-center mb-2">Create Account</h3>
+            <p class="text-center text-muted mb-4">Let's get you started with the basics</p>
+
+            <form method="post">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                    
+                    <div class="col-12">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                            {{ form.email }}
+                        </div>
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                            {{ form.password }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-lock-fill"></i></span>
+                            {{ form.confirm_password }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        Next Step <i class="bi bi-arrow-right ms-2"></i>
+                    </button>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted">
+                        Already have an account? 
+                        <a href="{% url 'login' %}" class="fw-bold text-decoration-none">Log in here</a>
+                    </p>
+                </div>
+            </form>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-bg: #eef2f7;
+            --sidebar-bg: #ffffff;
+            --accent-color: #4f46e5; /* Modern Indigo */
+        }
+        body {
+            background-color: var(--primary-bg);
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            background: var(--sidebar-bg);
+            border-right: 1px solid #e1e4e8;
+            padding: 20px;
+        }
+        .nav-link {
+            color: #64748b;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 500;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: #e0e7ff;
+            color: var(--accent-color);
+        }
+        .nav-link i { margin-right: 10px; font-size: 1.1rem; }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        /* Greeting Card */
+        .welcome-banner {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+            margin-bottom: 30px;
+        }
+        .welcome-banner h2 { font-weight: 700; margin-bottom: 5px; }
+        .glass-stat {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 15px 25px;
+            display: inline-block;
+            margin-top: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* Task Cards */
+        .task-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.05);
+        }
+        
+        /* Task Status Styles */
+        .status-urgent { border-left-color: #ef4444; }
+        .status-pending { border-left-color: #f59e0b; }
+        .status-completed { border-left-color: #10b981; opacity: 0.7; }
+        
+        .badge-urgent { background: #fee2e2; color: #991b1b; }
+        .badge-tag { background: #f3f4f6; color: #4b5563; font-size: 0.8rem; padding: 5px 10px; border-radius: 20px; }
+
+        .time-box {
+            font-weight: bold;
+            color: #1f2937;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar d-none d-md-block">
+        <div class="d-flex align-items-center mb-5 px-2">
+            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center text-white fw-bold me-3" style="width: 40px; height: 40px;">
+                {{ user_name|slice:":1" }}
+            </div>
+            <span class="fw-bold fs-5">WorkSpace</span>
+        </div>
+        
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="{% url 'dashboard' %}">
+                <i class="bi bi-grid-1x2"></i> Dashboard
+            </a>
+
+            <a class="nav-link" href="{% url 'team' %}">
+                <i class="bi bi-people"></i> Team
+            </a>
+
+            <a class="nav-link" href="{% url 'profile' %}">
+                <i class="bi bi-person-gear"></i> Settings
+            </a>
+
+            <a class="nav-link" href="#">
+                <i class="bi bi-envelope"></i> Messages 
+                <span class="badge bg-danger ms-auto rounded-pill">2</span>
+            </a>
+
+            <div class="mt-4 border-top pt-3">
+                <a class="nav-link text-danger" href="{% url 'logout' %}">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </div>
+        </nav>
+
+        <div class="mt-auto position-absolute bottom-0 mb-4 px-2">
+            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Profile</small>
+            <div class="d-flex align-items-center mt-2">
+                <div>
+                    <div class="fw-bold">{{ user_name }}</div>
+                    <small class="text-muted">{{ user.userprofile.profession|default:"Employee" }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="welcome-banner">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2>Good Morning, {{ user_name }}! 👋</h2>
+                    <p class="mb-0 opacity-75">Here is your agenda for {{ today|date:"l, d F Y" }}. You have some work to do!</p>
+                    
+                    <div class="d-flex gap-3">
+                        <div class="glass-stat">
+                            <h3 class="mb-0 fw-bold">{{ pending_count }}</h3>
+                            <small>Pending Tasks</small>
+                        </div>
+                        <div class="glass-stat">
+                            <h3 class="mb-0 fw-bold">85%</h3>
+                            <small>Productivity</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end d-none d-md-block">
+                    <i class="bi bi-trophy" style="font-size: 8rem; opacity: 0.2;"></i>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="mb-4 text-muted fw-bold">YOUR SCHEDULE</h5>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                {% for task in tasks %}
+                <div class="task-card status-{{ task.status }}">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" {% if task.status == 'completed' %}checked{% endif %}>
+                            </div>
+                            
+                            <div>
+                                <h6 class="mb-1 fw-bold {% if task.status == 'completed' %}text-decoration-line-through text-muted{% endif %}">
+                                    {{ task.title }}
+                                </h6>
+                                <small class="text-muted">{{ task.description }}</small>
+                            </div>
+                        </div>
+
+                        <div class="text-end d-none d-sm-block">
+                            <div class="time-box mb-1"><i class="bi bi-clock me-1"></i> {{ task.time }}</div>
+                            <span class="badge-tag">{{ task.tag }}</span>
+                            {% if task.status == 'urgent' %}
+                                <span class="badge badge-urgent ms-1">Urgent</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white mb-4">
+                    <h6 class="fw-bold mb-3">Team Activity</h6>
+                    <div class="d-flex align-items-start mb-3">
+                        <img src="https://ui-avatars.com/api/?name=Sarah+J" class="rounded-circle me-3" width="35">
+                        <div>
+                            <small class="fw-bold d-block">Sarah Jenkins</small>
+                            <small class="text-muted">Uploaded new design assets</small>
+                        </div>
+                        <small class="ms-auto text-muted">2m</small>
+                    </div>
+                    <div class="d-flex align-items-start">
+                        <img src="https://ui-avatars.com/api/?name=Mike+R" class="rounded-circle me-3" width="35">
+                        <div>
+                            <small class="fw-bold d-block">Mike Ross</small>
+                            <small class="text-muted">Completed the Q3 review</small>
+                        </div>
+                        <small class="ms-auto text-muted">1h</small>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm p-4 rounded-4 bg-white text-center">
+                    <i class="bi bi-cup-hot text-primary mb-2" style="font-size: 2rem;"></i>
+                    <h6 class="fw-bold">Break Time?</h6>
+                    <p class="text-muted small">You've been working for 2 hours straight.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

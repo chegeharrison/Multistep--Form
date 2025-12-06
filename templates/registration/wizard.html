@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+        
+        <div class="step-container d-flex justify-content-between mb-5 px-3 position-relative">
+            <div class="step-progress"></div>
+            
+            <div class="text-center">
+                <div class="step-circle completed"><i class="bi bi-check-lg"></i></div>
+                <div class="step-label text-success">Account</div>
+            </div>
+
+            <div class="text-center">
+                <div class="step-circle active" id="badge-2">2</div>
+                <div class="step-label" id="label-2">Personal</div>
+            </div>
+
+            <div class="text-center">
+                <div class="step-circle" id="badge-3">3</div>
+                <div class="step-label" id="label-3">Professional</div>
+            </div>
+        </div>
+
+        <div class="card main-card p-4 p-md-5">
+            <form method="post" id="wizardForm">
+                {% csrf_token %}
+
+                <div id="step-2-section">
+                    <h4 class="mb-2">Personal Details</h4>
+                    <p class="text-muted mb-4">Tell us a little about yourself.</p>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-telephone"></i></span>
+                                {{ form.phone_number }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Year of Birth</label>
+                            {{ form.yob }}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-geo-alt"></i></span>
+                                {{ form.address }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4 pt-2">
+                        <button type="button" class="btn btn-primary px-4" onclick="showStep3()">
+                            Next Step <i class="bi bi-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="step-3-section" style="display: none;">
+                    <h4 class="mb-2">Professional Info</h4>
+                    <p class="text-muted mb-4">What do you do?</p>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Profession / Job Title</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-briefcase"></i></span>
+                                {{ form.profession }}
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Short Bio</label>
+                            {{ form.bio }}
+                            <div class="form-text">Tell us a bit about your experience.</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4 pt-2">
+                        <button type="button" class="btn btn-outline-secondary px-4" onclick="showStep2()">
+                            <i class="bi bi-arrow-left me-2"></i> Back
+                        </button>
+                        <button type="submit" class="btn btn-success px-4">
+                            Complete Setup <i class="bi bi-check-circle ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showStep3() {
+        // 1. Simple Validation (Optional: Check if phone is empty)
+        const phone = document.querySelector('[name="phone_number"]');
+        if (phone.value.trim() === "") {
+            alert("Please enter your phone number first.");
+            phone.focus();
+            return;
+        }
+
+        // 2. Switch Sections
+        document.getElementById('step-2-section').style.display = 'none';
+        document.getElementById('step-3-section').style.display = 'block';
+
+        // 3. Update Progress Bar Styles
+        // Mark Step 2 as completed
+        const badge2 = document.getElementById('badge-2');
+        badge2.classList.remove('active');
+        badge2.classList.add('completed');
+        badge2.innerHTML = '<i class="bi bi-check-lg"></i>';
+        document.getElementById('label-2').classList.add('text-success');
+
+        // Mark Step 3 as active
+        const badge3 = document.getElementById('badge-3');
+        badge3.classList.add('active');
+        document.getElementById('label-3').classList.add('text-primary');
+    }
+
+    function showStep2() {
+        // 1. Switch Sections Back
+        document.getElementById('step-3-section').style.display = 'none';
+        document.getElementById('step-2-section').style.display = 'block';
+
+        // 2. Revert Progress Bar Styles
+        const badge2 = document.getElementById('badge-2');
+        badge2.classList.remove('completed');
+        badge2.classList.add('active');
+        badge2.innerHTML = '2';
+        document.getElementById('label-2').classList.remove('text-success');
+
+        const badge3 = document.getElementById('badge-3');
+        badge3.classList.remove('active');
+        document.getElementById('label-3').classList.remove('text-primary');
+    }
+</script>
+{% endblock %}
